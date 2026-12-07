@@ -48,6 +48,27 @@
     --focus-width: 3px;
     --hover-lift: 6px;
 
+    /* Scène 2 - La cheffe */
+    --scene2-background: #121212;
+    --scene2-min-height: 100svh;
+    --scene2-padding-block: clamp(80px, 12vw, 140px);
+    --scene2-content-width: 1200px;
+    --scene2-gap-desktop: 64px;
+    --scene2-gap-mobile: 32px;
+    --scene2-photo-width: 440px;
+    --scene2-photo-radius: 20px;
+    --scene2-photo-border: 1px solid rgba(197, 138, 42, 0.35);
+    --scene2-photo-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+    --scene2-quote-size: clamp(1.6rem, 3.2vw + 0.6rem, 3.25rem);
+    --scene2-quote-width: 20em;
+    --scene2-quote-line-height: 1.25;
+    --scene2-signature-size: 14px;
+    --scene2-signature-spacing: 0.3em;
+    --scene2-halo-size: 520px;
+    --scene2-halo-gradient: radial-gradient(circle, rgba(197, 138, 42, 0.15), transparent 60%);
+    --scene2-vignette: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+    --scene2-grain-opacity: 0.06;
+
     /* Formes, typographie et mouvement */
     --radius-small: 8px;
     --radius-medium: 12px;
@@ -311,57 +332,66 @@ body.intro-open {
     background: var(--background);
 }
 
-.contener-apropo-histoire {
+.scene-cheffe {
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    display: flex;
-    width: min(calc(100% - 2 * var(--page-gutter)), var(--content-width));
-    align-items: center;
-    gap: clamp(var(--space-8), 6vw, var(--space-16));
-    margin-inline: auto;
-    padding: var(--card-padding);
-    border: var(--border-width) solid var(--border-subtle);
-    border-radius: var(--radius-card);
-    background: radial-gradient(ellipse at center, transparent 52%, rgba(0, 0, 0, 0.24) 100%), var(--surface);
-    box-shadow: var(--shadow-soft);
+    min-height: var(--scene2-min-height);
+    padding-block: var(--scene2-padding-block);
+    background: var(--scene2-vignette), var(--scene2-background);
 }
 
-.contener-apropo-histoire::before {
+.scene-cheffe::before {
     position: absolute;
-    z-index: 2;
+    z-index: 3;
     inset: 0;
-    border-radius: inherit;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' opacity='.7'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' opacity='0.7'/%3E%3C/svg%3E");
     content: '';
-    opacity: 0.06;
+    opacity: var(--scene2-grain-opacity);
     pointer-events: none;
+}
+
+.contener-apropo-histoire {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    width: min(calc(100% - 2 * var(--page-gutter)), var(--scene2-content-width));
+    align-items: center;
+    gap: var(--scene2-gap-desktop);
+    margin-inline: auto;
+    padding: 0;
 }
 
 .lumiere-suiveuse {
     position: absolute;
-    z-index: 3;
+    z-index: 4;
     top: 0;
     left: 0;
-    width: 360px;
-    height: 360px;
+    width: var(--scene2-halo-size);
+    height: var(--scene2-halo-size);
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(197, 138, 42, 0.15) 0%, rgba(197, 138, 42, 0) 70%);
+    background: var(--scene2-halo-gradient);
     pointer-events: none;
 }
 
 .imagee-apropos {
     position: relative;
-    flex: 0 1 46%;
+    flex: 0 1 var(--scene2-photo-width);
+    width: 100%;
+    max-width: var(--scene2-photo-width);
 }
 
 .lueur-cheffe {
     position: absolute;
     z-index: 0;
-    inset: -12%;
+    top: 50%;
+    left: 50%;
+    width: var(--scene2-halo-size);
+    height: var(--scene2-halo-size);
     border-radius: 50%;
-    background: radial-gradient(ellipse at center, rgba(197, 138, 42, 0.15) 0%, rgba(197, 138, 42, 0) 70%);
+    background: var(--scene2-halo-gradient);
     pointer-events: none;
+    transform: translate(-50%, -50%);
 }
 
 .imagee-apropos img {
@@ -370,9 +400,9 @@ body.intro-open {
     display: block;
     width: 100%;
     height: auto;
-    border: var(--border-width) solid var(--border-subtle);
-    border-radius: var(--radius-card);
-    box-shadow: var(--shadow-soft);
+    border: var(--scene2-photo-border);
+    border-radius: var(--scene2-photo-radius);
+    box-shadow: var(--scene2-photo-shadow);
 }
 
 .text-apropo {
@@ -389,19 +419,29 @@ body.intro-open {
 }
 
 .citation-texte {
+    max-width: var(--scene2-quote-width);
     color: var(--cream);
     font-family: 'Cormorant Garamond', serif;
-    font-size: clamp(24px, 2.8vw, 38px);
-    line-height: 1.22;
+    font-size: var(--scene2-quote-size);
+    font-style: italic;
+    font-weight: 300;
+    line-height: var(--scene2-quote-line-height);
+}
+
+.text-apropo .citation-texte {
+    color: var(--cream);
 }
 
 .signature-cheffe {
     display: block;
     margin-top: var(--space-3);
-    color: var(--text-secondary);
+    color: var(--gold);
     font-family: 'Jost', sans-serif;
-    font-size: 16px;
+    font-size: var(--scene2-signature-size);
     font-style: normal;
+    font-weight: 300;
+    letter-spacing: var(--scene2-signature-spacing);
+    text-transform: uppercase;
 }
 
 .devise h2,
@@ -1058,10 +1098,11 @@ footer .container {
     .contener-apropo-histoire {
         flex-direction: column;
         align-items: center;
+        gap: var(--scene2-gap-mobile);
     }
 
     .imagee-apropos {
-        width: min(100%, 560px);
+        width: min(100%, var(--scene2-photo-width));
     }
 
     .text-apropo {
@@ -1124,10 +1165,6 @@ footer .container {
     .nom-prenom,
     .adress-mail {
         flex-direction: column;
-    }
-
-    .contener-apropo-histoire {
-        padding: var(--space-5);
     }
 
     .footer-droite {

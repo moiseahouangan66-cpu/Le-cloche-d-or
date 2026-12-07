@@ -139,7 +139,7 @@ if (!mouvementReduit && gsapDisponible) {
     }
 
     // Scène 2 - La cheffe
-    const sceneCheffe = document.querySelector('.contener-apropo-histoire');
+    const sceneCheffe = document.querySelector('.scene-cheffe');
     const photoCheffe = document.querySelector('.imagee-apropos img');
     const citationCheffe = document.querySelector('.citation-texte');
     const haloCheffe = document.querySelector('.lueur-cheffe');
@@ -148,7 +148,6 @@ if (!mouvementReduit && gsapDisponible) {
         // Le texte reste naturellement lisible si les animations ne sont pas lancées.
         const texteCitation = citationCheffe.textContent.replace(/\s+/g, ' ').trim();
         const morceauxCitation = texteCitation.split(' ');
-        const dureeEpinglage = 1; // 1 correspond à 100 % de la hauteur de l'écran.
         citationCheffe.replaceChildren();
         const motsCitation = morceauxCitation.map((mot, index) => {
             const element = document.createElement('span');
@@ -160,101 +159,87 @@ if (!mouvementReduit && gsapDisponible) {
             }
             return element;
         });
+        const dureeMot = 1 / motsCitation.length;
         gsap.set(motsCitation, { opacity: 0.25 });
 
         const mediaSceneCheffe = gsap.matchMedia();
-        mediaSceneCheffe.add({
-            grandEcran: '(min-width: 992px)',
-            petitEcran: '(max-width: 991px)'
-        }, ({ conditions }) => {
-            const sceneLarge = conditions.grandEcran;
-            const debutScene = sceneLarge ? 'top top+=84' : 'top 80%';
-            const finScene = sceneLarge
-                ? () => `+=${Math.round(window.innerHeight * dureeEpinglage)}`
-                : 'bottom 30%';
-            const zoneTexte = document.querySelector('.text-apropo');
-            const etapesScene = gsap.timeline({
+        gsap.fromTo(photoCheffe, {
+            clipPath: 'inset(100% 0 0 0 round 20px)',
+            scale: 1.08
+        }, {
+            clipPath: 'inset(0 0 0 0 round 20px)',
+            scale: 1,
+            duration: 1.2,
+            ease: 'power3.out',
+            scrollTrigger: {
+                trigger: sceneCheffe,
+                start: 'top 75%',
+                once: true
+            }
+        });
+
+        mediaSceneCheffe.add('(min-width: 992px)', () => {
+            const sceneEpinglee = gsap.timeline({
                 scrollTrigger: {
                     trigger: sceneCheffe,
-                    start: debutScene,
-                    end: finScene,
-                    scrub: true,
-                    pin: sceneLarge ? sceneCheffe : false,
+                    start: 'top top',
+                    end: '+=100%',
+                    pin: true,
+                    scrub: 0.6,
                     anticipatePin: 1,
                     invalidateOnRefresh: true
                 }
             });
-
-            // Révèle d'abord la photo, puis fait progresser chaque mot sur le défilement.
-            etapesScene.from(photoCheffe, {
-                clipPath: 'inset(0% 0% 100% 0%)',
-                duration: 0.18,
-                ease: 'power3.out'
-            }, 0);
-            etapesScene.to(photoCheffe, {
-                scale: sceneLarge ? 1.06 : 1,
-                duration: 1,
-                ease: 'none'
-            }, 0);
-
             motsCitation.forEach((mot, index) => {
-                etapesScene.to(mot, {
-                    opacity: 1,
-                    duration: 1 / motsCitation.length,
-                    ease: 'none'
-                }, index / motsCitation.length);
+                sceneEpinglee.to(mot, { opacity: 1, duration: dureeMot, ease: 'none' }, index * dureeMot);
             });
+            sceneEpinglee.fromTo(photoCheffe, { scale: 1 }, {
+                scale: 1.06,
+                duration: 1,
+                ease: 'none',
+                immediateRender: false
+            }, 0);
+            sceneEpinglee.fromTo(haloCheffe, { y: -40 }, { y: 40, duration: 1, ease: 'none' }, 0);
+            sceneEpinglee.fromTo(photoCheffe, { y: -20 }, { y: 20, duration: 1, ease: 'none' }, 0);
 
-            // Les décalages restent inférieurs à 40 px et ne s'activent que sur ordinateur.
-            if (sceneLarge) {
-                etapesScene.to(photoCheffe, { y: -30, duration: 1, ease: 'none' }, 0);
-                etapesScene.to(haloCheffe, { y: 24, duration: 1, ease: 'none' }, 0);
-                if (zoneTexte) {
-                    etapesScene.to(zoneTexte, { y: 14, duration: 1, ease: 'none' }, 0);
-                }
-            }
-
-            // La lumière suit uniquement une souris sur un écran large à pointeur précis.
-            const curseurOrdinateur = sceneLarge
-                && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-            let haloCurseur;
-            let suivreCurseur;
-            let quitterScene;
-
-            if (curseurOrdinateur) {
-                haloCurseur = document.createElement('span');
-                haloCurseur.className = 'lumiere-suiveuse';
-                haloCurseur.setAttribute('aria-hidden', 'true');
-                sceneCheffe.append(haloCurseur);
-                gsap.set(haloCurseur, { autoAlpha: 0 });
-
-                const allerX = gsap.quickTo(haloCurseur, 'x', { duration: 0.7, ease: 'power2.out' });
-                const allerY = gsap.quickTo(haloCurseur, 'y', { duration: 0.7, ease: 'power2.out' });
-                let haloVisible = false;
-
-                suivreCurseur = (evenement) => {
-                    if (evenement.pointerType !== 'mouse') return;
-                    const limites = sceneCheffe.getBoundingClientRect();
-                    allerX(evenement.clientX - limites.left - 180);
-                    allerY(evenement.clientY - limites.top - 180);
-                    if (!haloVisible) {
-                        haloVisible = true;
-                        gsap.to(haloCurseur, { autoAlpha: 1, duration: 0.25, overwrite: true });
-                    }
-                };
-                quitterScene = () => {
-                    haloVisible = false;
-                    gsap.to(haloCurseur, { autoAlpha: 0, duration: 0.25, overwrite: true });
-                };
-                sceneCheffe.addEventListener('pointermove', suivreCurseur);
-                sceneCheffe.addEventListener('pointerleave', quitterScene);
-            }
-
-            return () => {
-                if (suivreCurseur) sceneCheffe.removeEventListener('pointermove', suivreCurseur);
-                if (quitterScene) sceneCheffe.removeEventListener('pointerleave', quitterScene);
-                if (haloCurseur) haloCurseur.remove();
+            // La lumière suit la souris uniquement sur un ordinateur à pointeur précis.
+            if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+            const haloCurseur = document.createElement('span');
+            haloCurseur.className = 'lumiere-suiveuse';
+            haloCurseur.setAttribute('aria-hidden', 'true');
+            sceneCheffe.append(haloCurseur);
+            gsap.set(haloCurseur, { autoAlpha: 0 });
+            const allerX = gsap.quickTo(haloCurseur, 'x', { duration: 0.8, ease: 'power3.out' });
+            const allerY = gsap.quickTo(haloCurseur, 'y', { duration: 0.8, ease: 'power3.out' });
+            const suivreCurseur = (evenement) => {
+                if (evenement.pointerType !== 'mouse') return;
+                const limites = sceneCheffe.getBoundingClientRect();
+                allerX(evenement.clientX - limites.left - 260);
+                allerY(evenement.clientY - limites.top - 260);
+                gsap.to(haloCurseur, { autoAlpha: 1, duration: 0.25, overwrite: true });
             };
+            const quitterScene = () => gsap.to(haloCurseur, { autoAlpha: 0, duration: 0.25, overwrite: true });
+            sceneCheffe.addEventListener('pointermove', suivreCurseur);
+            sceneCheffe.addEventListener('pointerleave', quitterScene);
+            return () => {
+                sceneCheffe.removeEventListener('pointermove', suivreCurseur);
+                sceneCheffe.removeEventListener('pointerleave', quitterScene);
+                haloCurseur.remove();
+            };
+        });
+
+        mediaSceneCheffe.add('(max-width: 991px)', () => {
+            const revelationMobile = gsap.timeline({
+                scrollTrigger: {
+                    trigger: sceneCheffe,
+                    start: 'top 80%',
+                    end: 'bottom 55%',
+                    scrub: true
+                }
+            });
+            motsCitation.forEach((mot, index) => {
+                revelationMobile.to(mot, { opacity: 1, duration: dureeMot, ease: 'none' }, index * dureeMot);
+            });
         });
     }
 }
