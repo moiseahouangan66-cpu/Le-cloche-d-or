@@ -659,7 +659,7 @@ nav ul a:hover {
     margin-top: 10px;
 }
 
-.message input {
+.message textarea {
     width: 100%;
     padding: 50px 60px;
     border: 1px solid #ddd;
@@ -672,12 +672,12 @@ nav ul a:hover {
 }
 
 /* Effet au survol */
-.message input:hover {
+.message textarea:hover {
     border-color: var(--primary);
 }
 
 /* Effet focus (quand on clique dedans) */
-.message input:focus {
+.message textarea:focus {
     outline: none;
     border-color: var(--primary);
     box-shadow: 0 0 0 3px rgba(197, 138, 42, 0.1);
@@ -685,7 +685,7 @@ nav ul a:hover {
 }
 
 /* Placeholder stylisé */
-.message input::placeholder {
+.message textarea::placeholder {
     color: #999;
     font-family: 'Jost', sans-serif;
     font-weight: 400;
@@ -709,6 +709,8 @@ nav ul a:hover {
     font-weight: 500;
     letter-spacing: 1px;
     color: var(--white);
+    border: none;
+    font: inherit;
 }
 
 .envoy-or:hover {
