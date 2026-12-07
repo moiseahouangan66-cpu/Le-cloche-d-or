@@ -113,9 +113,14 @@ if (!mouvementReduit && gsapDisponible) {
         const sequenceIntro = gsap.timeline({ onComplete: terminerIntro });
         sequenceIntro.to({}, { duration: 0.6 });
         sequenceIntro.to('#cloche-dome', {
+            y: -8,
+            duration: 0.2,
+            ease: 'power1.out'
+        });
+        sequenceIntro.to('#cloche-dome', {
             y: -120,
             autoAlpha: 0,
-            duration: 0.7,
+            duration: 0.5,
             ease: 'power2.in'
         });
         sequenceIntro.to('#cloche-plateau', {

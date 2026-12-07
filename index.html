@@ -40,15 +40,39 @@
         </nav>
     </header>
     <div class="intro-overlay" id="intro-cloche" hidden>
-        <svg class="intro-cloche" viewBox="0 0 240 180" role="img" aria-label="Cloche dorée">
-            <g id="cloche-dome" fill="none" stroke="#C58A2A" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M112 34a8 8 0 0 1 16 0" stroke-width="3"></path>
-                <path d="M120 42c-4 17-32 17-43 43-5 12-7 24-8 38h102c-1-14-3-26-8-38-11-26-39-26-43-43Z" stroke-width="3"></path>
-                <path d="M68 123h104" stroke-width="3"></path>
+        <svg class="intro-cloche" viewBox="0 0 500 400" role="img" aria-label="Cloche dorée">
+            <defs>
+                <linearGradient id="or-dome" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#8A5E1C"></stop>
+                    <stop offset="0.52" stop-color="#C58A2A"></stop>
+                    <stop offset="1" stop-color="#E6C27A"></stop>
+                </linearGradient>
+                <linearGradient id="or-plateau" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#E6C27A"></stop>
+                    <stop offset="0.45" stop-color="#C58A2A"></stop>
+                    <stop offset="1" stop-color="#8A5E1C"></stop>
+                </linearGradient>
+                <filter id="ombre-plateau" x="-20%" y="-50%" width="140%" height="200%">
+                    <feGaussianBlur stdDeviation="7"></feGaussianBlur>
+                </filter>
+            </defs>
+            <ellipse cx="250" cy="359" rx="193" ry="16" fill="#000000" opacity="0.35" filter="url(#ombre-plateau)"></ellipse>
+            <g id="cloche-dome" stroke="#C58A2A" stroke-linecap="round" stroke-linejoin="round">
+                <ellipse cx="250" cy="59" rx="28" ry="19" fill="none" stroke="url(#or-dome)" stroke-width="5"></ellipse>
+                <circle cx="250" cy="59" r="5" fill="url(#or-dome)" stroke="none"></circle>
+                <path d="M250 78v15" fill="none" stroke="url(#or-dome)" stroke-width="7"></path>
+                <path d="M90 315c5-96 51-180 160-207 109 27 155 111 160 207H90Z" fill="url(#or-dome)" stroke="url(#or-dome)" stroke-width="4"></path>
+                <path d="M104 310c6-86 49-164 146-190 97 26 140 104 146 190" fill="none" stroke="#E6C27A" stroke-width="3"></path>
+                <path d="M124 285c13-69 46-118 91-145" fill="none" stroke="#E6C27A" stroke-width="7" opacity="0.62"></path>
+                <path d="M151 292c13-49 36-84 67-107" fill="none" stroke="#F8F5F0" stroke-width="3" opacity="0.48"></path>
+                <path d="M90 315h320" fill="none" stroke="#E6C27A" stroke-width="8"></path>
+                <path d="M96 326h308" fill="none" stroke="#8A5E1C" stroke-width="4"></path>
             </g>
-            <g id="cloche-plateau" fill="#C58A2A">
-                <path d="M35 137c9 15 37 23 85 23s76-8 85-23H35Z"></path>
-                <path d="M44 132h152v6H44z"></path>
+            <g id="cloche-plateau">
+                <ellipse cx="250" cy="344" rx="194" ry="22" fill="url(#or-plateau)" stroke="#8A5E1C" stroke-width="4"></ellipse>
+                <path d="M78 340c48 19 296 19 344 0" fill="none" stroke="#E6C27A" stroke-width="4" opacity="0.8"></path>
+                <path d="M56 344c12 20 79 31 194 31s182-11 194-31" fill="url(#or-plateau)" stroke="#8A5E1C" stroke-width="4"></path>
+                <path d="M67 350c43 17 323 17 366 0" fill="none" stroke="#E6C27A" stroke-width="3" opacity="0.72"></path>
             </g>
         </svg>
         <button class="intro-pass" id="intro-passer" type="button">Passer</button>

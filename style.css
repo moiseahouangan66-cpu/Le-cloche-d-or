@@ -201,14 +201,29 @@ body.menu-open {
     background: #121212;
 }
 
+.intro-overlay::before {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(75vw, 620px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(197, 138, 42, 0.18) 0%, rgba(197, 138, 42, 0) 70%);
+    content: '';
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+}
+
 .intro-cloche {
-    width: min(240px, 60vw);
+    z-index: 1;
+    width: clamp(0px, 45vw, 460px);
     height: auto;
     overflow: visible;
 }
 
 .intro-pass {
     position: absolute;
+    z-index: 2;
     right: var(--page-gutter);
     bottom: var(--page-gutter);
     padding: var(--space-3) var(--space-5);
