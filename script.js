@@ -69,8 +69,8 @@ if (!mouvementReduit && gsapDisponible) {
     gsap.from(elementsAccueil, {
         autoAlpha: 0,
         y: 30,
-        duration: dureeAnimation,
-        stagger: 0.15,
+        duration: 3,
+        stagger: 0.6,
         ease: 'power2.out'
     });
 
