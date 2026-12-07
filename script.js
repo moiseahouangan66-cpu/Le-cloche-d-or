@@ -50,3 +50,39 @@ window.matchMedia('(min-width: 993px)').addEventListener('change', (evenement) =
         fermerMenu(false);
     }
 });
+
+// Animations
+// Le contenu reste visible si le mouvement est réduit ou si GSAP ne charge pas.
+const mouvementReduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const gsapDisponible = window.gsap && window.ScrollTrigger;
+
+if (!mouvementReduit && gsapDisponible) {
+    const { gsap, ScrollTrigger } = window;
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Modifiez cette durée pour accélérer ou ralentir les apparitions.
+    const dureeAnimation = 0.9;
+    const elementsAccueil = gsap.utils.toArray(
+        '#accueil .content > span, #accueil .content > h1, #accueil .content > p'
+    );
+
+    gsap.from(elementsAccueil, {
+        autoAlpha: 0,
+        y: 30,
+        duration: dureeAnimation,
+        stagger: 0.15,
+        ease: 'power2.out'
+    });
+
+    gsap.from('.text-apropo', {
+        autoAlpha: 0,
+        y: 30,
+        duration: dureeAnimation,
+        ease: 'power2.out',
+        scrollTrigger: {
+            trigger: '.text-apropo',
+            start: 'top 80%',
+            once: true
+        }
+    });
+}
