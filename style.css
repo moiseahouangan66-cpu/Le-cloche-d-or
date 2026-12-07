@@ -312,6 +312,9 @@ body.intro-open {
 }
 
 .contener-apropo-histoire {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     display: flex;
     width: min(calc(100% - 2 * var(--page-gutter)), var(--content-width));
     align-items: center;
@@ -320,8 +323,31 @@ body.intro-open {
     padding: var(--card-padding);
     border: var(--border-width) solid var(--border-subtle);
     border-radius: var(--radius-card);
-    background: var(--surface);
+    background: radial-gradient(ellipse at center, transparent 52%, rgba(0, 0, 0, 0.24) 100%), var(--surface);
     box-shadow: var(--shadow-soft);
+}
+
+.contener-apropo-histoire::before {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    border-radius: inherit;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' opacity='.7'/%3E%3C/svg%3E");
+    content: '';
+    opacity: 0.06;
+    pointer-events: none;
+}
+
+.lumiere-suiveuse {
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    left: 0;
+    width: 360px;
+    height: 360px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(197, 138, 42, 0.15) 0%, rgba(197, 138, 42, 0) 70%);
+    pointer-events: none;
 }
 
 .imagee-apropos {
@@ -350,10 +376,32 @@ body.intro-open {
 }
 
 .text-apropo {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex: 1;
     flex-direction: column;
     gap: var(--space-5);
+}
+
+.citation-cheffe {
+    color: var(--cream);
+}
+
+.citation-texte {
+    color: var(--cream);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(24px, 2.8vw, 38px);
+    line-height: 1.22;
+}
+
+.signature-cheffe {
+    display: block;
+    margin-top: var(--space-3);
+    color: var(--text-secondary);
+    font-family: 'Jost', sans-serif;
+    font-size: 16px;
+    font-style: normal;
 }
 
 .devise h2,
