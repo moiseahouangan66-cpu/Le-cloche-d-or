@@ -325,10 +325,22 @@ body.intro-open {
 }
 
 .imagee-apropos {
+    position: relative;
     flex: 0 1 46%;
 }
 
+.lueur-cheffe {
+    position: absolute;
+    z-index: 0;
+    inset: -12%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(197, 138, 42, 0.15) 0%, rgba(197, 138, 42, 0) 70%);
+    pointer-events: none;
+}
+
 .imagee-apropos img {
+    position: relative;
+    z-index: 1;
     display: block;
     width: 100%;
     height: auto;

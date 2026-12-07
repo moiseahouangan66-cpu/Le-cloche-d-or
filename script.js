@@ -140,15 +140,64 @@ if (!mouvementReduit && gsapDisponible) {
         lancerAnimationAccueil();
     }
 
-    gsap.from('.text-apropo', {
-        autoAlpha: 0,
-        y: 30,
-        duration: dureeAnimation,
-        ease: 'power2.out',
-        scrollTrigger: {
-            trigger: '.text-apropo',
-            start: 'top 80%',
-            once: true
-        }
-    });
+    // Scène 2 - La cheffe
+    const photoCheffe = document.querySelector('.imagee-apropos img');
+    const lumiereCheffe = document.querySelector('.lueur-cheffe');
+    const elementsTexteCheffe = gsap.utils.toArray(
+        '#apropos .devise > .or, #apropos .devise > h2, #apropos .text-apropo > p, #apropos .contenance-ess > div, #apropos .Reserve'
+    );
+
+    if (photoCheffe && lumiereCheffe) {
+        const revelationCheffe = gsap.timeline({
+            scrollTrigger: {
+                trigger: '#apropos',
+                start: 'top 75%',
+                once: true
+            }
+        });
+
+        revelationCheffe.from(photoCheffe, {
+            clipPath: 'inset(0% 0% 100% 0%)',
+            scale: 1.08,
+            duration: 1.2,
+            ease: 'power3.out'
+        }, 0);
+        revelationCheffe.from(lumiereCheffe, {
+            autoAlpha: 0,
+            duration: 1.2,
+            ease: 'power3.out'
+        }, 0);
+    }
+
+    if (elementsTexteCheffe.length) {
+        gsap.from(elementsTexteCheffe, {
+            autoAlpha: 0,
+            y: 24,
+            duration: 0.8,
+            stagger: 0.12,
+            ease: 'power3.out',
+            scrollTrigger: {
+                trigger: '#apropos',
+                start: 'top 75%',
+                once: true
+            }
+        });
+    }
+
+    // La parallaxe est réservée aux écrans larges et reste limitée à 40 px.
+    if (photoCheffe) {
+        const mediaParallaxe = gsap.matchMedia();
+        mediaParallaxe.add('(min-width: 992px)', () => {
+            gsap.to(photoCheffe, {
+                y: -40,
+                ease: 'none',
+                scrollTrigger: {
+                    trigger: '#apropos',
+                    start: 'top bottom',
+                    end: 'bottom top',
+                    scrub: true
+                }
+            });
+        });
+    }
 }
