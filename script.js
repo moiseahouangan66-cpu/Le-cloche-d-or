@@ -66,13 +66,74 @@ if (!mouvementReduit && gsapDisponible) {
         '#accueil .content > span, #accueil .content > h1, #accueil .content > p'
     );
 
-    gsap.from(elementsAccueil, {
-        autoAlpha: 0,
-        y: 30,
-        duration: 0.9,
-        stagger: 0.15,
-        ease: 'power2.out'
-    });
+    // Lance le texte d'accueil après l'introduction, ou immédiatement sans intro.
+    const lancerAnimationAccueil = () => {
+        gsap.from(elementsAccueil, {
+            autoAlpha: 0,
+            y: 30,
+            duration: 0.9,
+            stagger: 0.15,
+            ease: 'power2.out'
+        });
+    };
+
+    const intro = document.querySelector('#intro-cloche');
+    const boutonPasser = document.querySelector('#intro-passer');
+    let introDejaVue = false;
+
+    try {
+        introDejaVue = sessionStorage.getItem('intro-cloche-vue') === 'oui';
+    } catch (erreur) {
+        // Si le stockage est indisponible, l'intro reste tout de même utilisable.
+    }
+
+    if (intro && boutonPasser && !introDejaVue) {
+        intro.hidden = false;
+        document.documentElement.classList.add('intro-open');
+        document.body.classList.add('intro-open');
+
+        try {
+            sessionStorage.setItem('intro-cloche-vue', 'oui');
+        } catch (erreur) {
+            // L'intro se terminera normalement même si la session ne peut pas être mémorisée.
+        }
+
+        let introTerminee = false;
+        const terminerIntro = () => {
+            if (introTerminee) return;
+            introTerminee = true;
+            intro.hidden = true;
+            document.documentElement.classList.remove('intro-open');
+            document.body.classList.remove('intro-open');
+            lancerAnimationAccueil();
+        };
+
+        // Cette valeur règle la durée totale de l'introduction, en secondes.
+        const dureeIntro = 2.5;
+        const sequenceIntro = gsap.timeline({ onComplete: terminerIntro });
+        sequenceIntro.to({}, { duration: 0.6 });
+        sequenceIntro.to('#cloche-dome', {
+            y: -120,
+            autoAlpha: 0,
+            duration: 0.7,
+            ease: 'power2.in'
+        });
+        sequenceIntro.to('#cloche-plateau', {
+            autoAlpha: 0,
+            duration: 0.35,
+            ease: 'power1.out'
+        });
+        sequenceIntro.to(intro, {
+            autoAlpha: 0,
+            duration: 0.85,
+            ease: 'power1.out'
+        });
+        sequenceIntro.timeScale(sequenceIntro.duration() / dureeIntro);
+
+        boutonPasser.addEventListener('click', () => sequenceIntro.progress(1));
+    } else {
+        lancerAnimationAccueil();
+    }
 
     gsap.from('.text-apropo', {
         autoAlpha: 0,

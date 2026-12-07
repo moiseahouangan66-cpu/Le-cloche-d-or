@@ -186,6 +186,50 @@ body.menu-open {
     overflow: hidden;
 }
 
+/* Introduction de la cloche */
+.intro-overlay[hidden] {
+    display: none;
+}
+
+.intro-overlay {
+    position: fixed;
+    z-index: 2000;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #121212;
+}
+
+.intro-cloche {
+    width: min(240px, 60vw);
+    height: auto;
+    overflow: visible;
+}
+
+.intro-pass {
+    position: absolute;
+    right: var(--page-gutter);
+    bottom: var(--page-gutter);
+    padding: var(--space-3) var(--space-5);
+    border: var(--border-width) solid var(--gold);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--cream);
+    font: inherit;
+    cursor: pointer;
+}
+
+.intro-pass:hover {
+    background: var(--gold);
+    color: var(--background);
+}
+
+html.intro-open,
+body.intro-open {
+    overflow: hidden;
+}
+
 /* Accueil */
 #accueil {
     position: relative;
