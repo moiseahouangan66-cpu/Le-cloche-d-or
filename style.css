@@ -112,10 +112,10 @@ nav ul a:hover {
 }
 
 @keyframes slider {
-    0%, 25% { background-image: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)), url("image/1.jpeg"); }
-    26%, 50% { background-image: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url("image/2.jpeg"); }
-    51%, 75% { background-image: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url("image/3.jpeg"); }
-    76%, 100% { background-image: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url("image/4.jpeg"); }
+    0%, 25% { background-image: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)), url("image/web/1.webp"); }
+    26%, 50% { background-image: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url("image/web/2.webp"); }
+    51%, 75% { background-image: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url("image/web/3.webp"); }
+    76%, 100% { background-image: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url("image/web/4.webp"); }
 }
 
 .content {
