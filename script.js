@@ -287,6 +287,250 @@ if (!mouvementReduit && gsapDisponible) {
         window.addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
     };
 
+    // Scène 3 bis - Les boissons : chaque jus prend l'écran après les plats.
+    const preparerSceneBoissons = () => {
+        const grille = document.querySelector('.carte-menu');
+        if (!grille) return;
+
+        const cartesBoissons = Array.from(grille.querySelectorAll(
+            '.jus-bissap, .jus-ananas, .jus-citron-menthe'
+        ));
+        if (!cartesBoissons.length) return;
+
+        const scene = document.createElement('div');
+        scene.className = 'menu-scene menu-scene-boissons';
+        scene.hidden = true;
+        scene.setAttribute('role', 'region');
+        scene.setAttribute('aria-label', 'Parcours des boissons');
+
+        const commandes = document.createElement('div');
+        commandes.className = 'menu-scene-ui';
+        const compteur = document.createElement('span');
+        compteur.className = 'menu-scene-counter';
+        compteur.setAttribute('aria-live', 'polite');
+        const progression = document.createElement('div');
+        progression.className = 'menu-scene-progress';
+        progression.setAttribute('role', 'progressbar');
+        progression.setAttribute('aria-label', 'Progression dans les boissons');
+        progression.setAttribute('aria-valuemin', '0');
+        progression.setAttribute('aria-valuemax', '100');
+        progression.setAttribute('aria-valuenow', '0');
+        const progressionRemplie = document.createElement('div');
+        progressionRemplie.className = 'menu-scene-progress-fill';
+        progressionRemplie.setAttribute('aria-hidden', 'true');
+        progression.append(progressionRemplie);
+        commandes.append(compteur, progression);
+
+        const navigation = document.createElement('div');
+        navigation.className = 'menu-scene-nav';
+        navigation.setAttribute('role', 'group');
+        navigation.setAttribute('aria-label', 'Choisir une boisson');
+
+        const diapositives = cartesBoissons.map((carte, index) => {
+            const imageSource = carte.querySelector('img');
+            const titreSource = carte.querySelector('h5');
+            const prixSource = carte.querySelector('.prix');
+            if (!imageSource || !titreSource) return null;
+
+            const titre = titreSource.textContent.trim();
+            const diapositive = document.createElement('article');
+            diapositive.className = 'menu-scene-slide menu-scene-boisson';
+            diapositive.id = `scene-boisson-${index + 1}`;
+            diapositive.setAttribute('aria-label', `${titre}, ${index + 1} sur ${cartesBoissons.length}`);
+            diapositive.setAttribute('aria-hidden', 'true');
+
+            const image = imageSource.cloneNode(false);
+            image.loading = 'lazy';
+            image.decoding = 'async';
+            image.alt = '';
+
+            const copie = document.createElement('div');
+            copie.className = 'menu-scene-copy';
+            const numero = document.createElement('span');
+            numero.className = 'menu-scene-count';
+            numero.textContent = `${String(index + 1).padStart(2, '0')} / ${String(cartesBoissons.length).padStart(2, '0')}`;
+            const titreScene = document.createElement('h3');
+            titreScene.textContent = titre;
+            const prix = document.createElement('p');
+            prix.className = 'menu-scene-price';
+            prix.textContent = prixSource?.textContent.trim() || '';
+            copie.append(numero, titreScene);
+            if (prix.textContent) copie.append(prix);
+            diapositive.append(image, copie);
+
+            const bouton = document.createElement('button');
+            bouton.className = 'menu-scene-nav-btn';
+            bouton.type = 'button';
+            bouton.textContent = String(index + 1).padStart(2, '0');
+            bouton.setAttribute('aria-label', `Afficher ${titre}`);
+            bouton.setAttribute('aria-controls', diapositive.id);
+            bouton.setAttribute('aria-pressed', 'false');
+            navigation.append(bouton);
+            scene.append(diapositive);
+            return { diapositive, image, copie, bouton };
+        }).filter(Boolean);
+
+        if (!diapositives.length) return;
+        compteur.textContent = `01 / ${String(diapositives.length).padStart(2, '0')}`;
+        scene.prepend(commandes, navigation);
+        const scenePlats = grille.previousElementSibling;
+        if (scenePlats?.classList.contains('menu-scene')) {
+            scenePlats.insertAdjacentElement('afterend', scene);
+        } else {
+            grille.insertAdjacentElement('beforebegin', scene);
+        }
+
+        const actualiserIndicateurs = (progressionTotale) => {
+            const progressionBornee = gsap.utils.clamp(0, 1, progressionTotale);
+            const indexActif = Math.min(
+                diapositives.length - 1,
+                Math.floor(progressionBornee * diapositives.length)
+            );
+            compteur.textContent = `${String(indexActif + 1).padStart(2, '0')} / ${String(diapositives.length).padStart(2, '0')}`;
+            progressionRemplie.style.transform = `scaleX(${progressionBornee})`;
+            progression.setAttribute('aria-valuenow', String(Math.round(progressionBornee * 100)));
+            diapositives.forEach(({ diapositive, bouton }, index) => {
+                bouton.setAttribute('aria-pressed', index === indexActif ? 'true' : 'false');
+                if (declencheurEpingle) {
+                    diapositive.setAttribute('aria-hidden', index === indexActif ? 'false' : 'true');
+                }
+            });
+        };
+
+        let declencheurEpingle = null;
+        const mediaSceneBoissons = gsap.matchMedia();
+        mediaSceneBoissons.add('(min-width: 992px)', () => {
+            const zoomInitial = Number.parseFloat(
+                getComputedStyle(document.documentElement).getPropertyValue('--scene3-photo-scale')
+            ) || 1.08;
+            gsap.set(diapositives.map(({ diapositive }) => diapositive), {
+                autoAlpha: 0,
+                scale: zoomInitial
+            });
+            gsap.set(diapositives[0].diapositive, { autoAlpha: 1 });
+            gsap.set(diapositives[0].copie, { autoAlpha: 1, y: 0 });
+
+            const sequence = gsap.timeline({
+                scrollTrigger: {
+                    trigger: scene,
+                    start: 'top top',
+                    end: `+=${diapositives.length * 100}%`,
+                    pin: true,
+                    scrub: 0.6,
+                    anticipatePin: 1,
+                    invalidateOnRefresh: true,
+                    onUpdate: (declencheur) => actualiserIndicateurs(declencheur.progress)
+                }
+            });
+            declencheurEpingle = sequence.scrollTrigger;
+
+            diapositives.forEach(({ diapositive, copie }, index) => {
+                if (index === 0) {
+                    sequence.to(diapositive, { scale: 1, duration: 0.8, ease: 'none' }, 0);
+                    sequence.fromTo(copie, { autoAlpha: 0, y: 24 }, {
+                        autoAlpha: 1,
+                        y: 0,
+                        duration: 0.25,
+                        ease: 'none'
+                    }, 0.12);
+                    return;
+                }
+
+                sequence.fromTo(diapositive, {
+                    autoAlpha: 0,
+                    scale: zoomInitial
+                }, {
+                    autoAlpha: 1,
+                    scale: 1,
+                    duration: 0.3,
+                    ease: 'none'
+                }, index);
+                sequence.fromTo(copie, { autoAlpha: 0, y: 24 }, {
+                    autoAlpha: 1,
+                    y: 0,
+                    duration: 0.25,
+                    ease: 'none'
+                }, index + 0.12);
+                sequence.to(diapositives[index - 1].diapositive, {
+                    autoAlpha: 0,
+                    duration: 0.2,
+                    ease: 'none'
+                }, index + 0.8);
+            });
+            sequence.to(progressionRemplie, {
+                scaleX: 1,
+                duration: diapositives.length,
+                ease: 'none'
+            }, 0);
+            sequence.to({}, { duration: diapositives.length }, 0);
+
+            diapositives[0].diapositive.setAttribute('aria-hidden', 'false');
+            actualiserIndicateurs(0);
+            return () => {
+                declencheurEpingle = null;
+                sequence.kill();
+            };
+        });
+
+        mediaSceneBoissons.add('(max-width: 991px)', () => {
+            diapositives.forEach(({ diapositive, image, copie }, index) => {
+                diapositive.setAttribute('aria-hidden', 'false');
+                gsap.fromTo(image, { scale: 1.08 }, {
+                    scale: 1,
+                    ease: 'none',
+                    scrollTrigger: {
+                        trigger: diapositive,
+                        start: 'top 85%',
+                        end: 'center 45%',
+                        scrub: 0.5
+                    }
+                });
+                gsap.from(copie, {
+                    autoAlpha: 0,
+                    y: 24,
+                    duration: 0.8,
+                    ease: 'power3.out',
+                    scrollTrigger: {
+                        trigger: diapositive,
+                        start: 'top 75%',
+                        once: true
+                    }
+                });
+                ScrollTrigger.create({
+                    trigger: diapositive,
+                    start: 'top center',
+                    end: 'bottom center',
+                    onEnter: () => actualiserIndicateurs((index + 0.5) / diapositives.length),
+                    onEnterBack: () => actualiserIndicateurs((index + 0.5) / diapositives.length),
+                    onLeave: () => actualiserIndicateurs((index + 1) / diapositives.length),
+                    onLeaveBack: () => actualiserIndicateurs(index / diapositives.length)
+                });
+            });
+            actualiserIndicateurs(0);
+        });
+
+        diapositives.forEach(({ diapositive, bouton }, index) => {
+            bouton.addEventListener('click', () => {
+                if (declencheurEpingle) {
+                    const progressionCible = (index + 0.5) / diapositives.length;
+                    window.scrollTo({
+                        top: declencheurEpingle.start + (declencheurEpingle.end - declencheurEpingle.start) * progressionCible,
+                        behavior: 'smooth'
+                    });
+                } else {
+                    diapositive.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            });
+        });
+
+        cartesBoissons.forEach((carte) => { carte.hidden = true; });
+        scene.hidden = false;
+        scene.querySelectorAll('img').forEach((image) => {
+            image.addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
+        });
+        window.addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
+    };
+
     // Scène 4 - L'expérience : une liste éditoriale, puis les avis un par un.
     const preparerSceneExperience = () => {
         const listeServices = document.querySelector('.conte-des-services');
@@ -437,6 +681,7 @@ if (!mouvementReduit && gsapDisponible) {
     };
 
     preparerSceneMenu();
+    preparerSceneBoissons();
     preparerSceneExperience();
 
     // Scène 5 - La table vous attend : la même cloche 3D revient et se pose.

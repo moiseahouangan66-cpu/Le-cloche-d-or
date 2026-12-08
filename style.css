@@ -958,6 +958,43 @@ body.intro-open {
     transform-origin: left center;
 }
 
+.menu-scene-nav {
+    position: absolute;
+    z-index: 4;
+    top: calc(var(--header-height) + var(--space-6));
+    left: clamp(var(--space-5), 5vw, var(--space-12));
+    display: flex;
+    gap: var(--space-2);
+}
+
+.menu-scene-nav-btn {
+    min-width: 48px;
+    min-height: 44px;
+    padding: 0 var(--space-3);
+    border: var(--border-width) solid var(--border-subtle);
+    border-radius: var(--radius-pill);
+    background: var(--surface-raised);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.menu-scene-nav-btn:hover,
+.menu-scene-nav-btn[aria-pressed="true"] {
+    border-color: var(--gold);
+    background: var(--gold);
+    color: var(--background);
+}
+
+.menu-scene-nav-btn:focus-visible {
+    outline: var(--focus-width) solid var(--gold);
+    outline-offset: var(--space-1);
+    box-shadow: var(--focus-glow);
+}
+
 .carte-menu {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -975,6 +1012,10 @@ body.intro-open {
     box-shadow: var(--shadow-soft);
     text-align: center;
     transition: var(--transition);
+}
+
+.carte-menu > [hidden] {
+    display: none;
 }
 
 .carte-menu h5 {
@@ -1485,6 +1526,19 @@ footer .container {
         margin-bottom: calc(-1 * var(--space-16));
         margin-left: auto;
         text-shadow: 0 1px 12px rgba(0, 0, 0, 0.9);
+    }
+
+    .menu-scene-boissons .menu-scene-ui {
+        display: none;
+    }
+
+    .menu-scene-boissons .menu-scene-nav {
+        position: sticky;
+        top: calc(var(--header-height-mobile) + var(--space-2));
+        z-index: 5;
+        width: max-content;
+        max-width: 100%;
+        margin: 0 auto calc(-1 * var(--space-16));
     }
 
     .imagee-apropos {
