@@ -80,7 +80,7 @@ if (!mouvementReduit && gsapDisponible) {
         const grille = document.querySelector('.carte-menu');
         if (!grille) return;
 
-        const selecteurPlats = '.hamnuger, .atièké, .télibor, .spagetti, .garba, .dessert';
+        const selecteurPlats = '.hamnuger, .plat-jollof, .poisson-grille, .spagetti, .garba, .dessert';
         const cartesPlats = Array.from(grille.querySelectorAll(selecteurPlats));
         if (!cartesPlats.length) return;
 
