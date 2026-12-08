@@ -108,23 +108,26 @@ if (!mouvementReduit && gsapDisponible) {
 
         // Cette valeur règle la durée totale de l'introduction, en secondes.
         const dureeIntro = 2.5;
-        const sequenceIntro = gsap.timeline({ onComplete: terminerIntro });
+        const sequenceIntro = gsap.timeline({ paused: true, onComplete: terminerIntro });
         sequenceIntro.to({}, { duration: 0.6 });
         sequenceIntro.to('#cloche-dome', {
             y: -8,
             duration: 0.2,
-            ease: 'power1.out'
+            ease: 'power1.out',
+            onUpdate: () => window.cloche3D?.lever(sequenceIntro.progress())
         });
         sequenceIntro.to('#cloche-dome', {
             y: -120,
             autoAlpha: 0,
             duration: 0.5,
-            ease: 'power2.in'
+            ease: 'power2.in',
+            onUpdate: () => window.cloche3D?.ouvrir(sequenceIntro.progress())
         });
         sequenceIntro.to('#cloche-plateau', {
             autoAlpha: 0,
             duration: 0.35,
-            ease: 'power1.out'
+            ease: 'power1.out',
+            onUpdate: () => window.cloche3D?.effacerPlateau()
         });
         sequenceIntro.to(intro, {
             autoAlpha: 0,
@@ -133,6 +136,23 @@ if (!mouvementReduit && gsapDisponible) {
         });
         sequenceIntro.timeScale(sequenceIntro.duration() / dureeIntro);
 
+        // Le défilement fait progresser l'ouverture ; la page reste verrouillée pendant l'intro.
+        intro.addEventListener('wheel', (evenement) => {
+            evenement.preventDefault();
+            sequenceIntro.progress(gsap.utils.clamp(0, 1, sequenceIntro.progress() + evenement.deltaY / Math.max(window.innerHeight * 1.6, 1)));
+        }, { passive: false });
+        let toucherY = null;
+        intro.addEventListener('touchstart', (evenement) => {
+            toucherY = evenement.touches[0].clientY;
+        }, { passive: true });
+        intro.addEventListener('touchmove', (evenement) => {
+            if (toucherY === null) return;
+            const prochainY = evenement.touches[0].clientY;
+            const mouvement = toucherY - prochainY;
+            toucherY = prochainY;
+            sequenceIntro.progress(gsap.utils.clamp(0, 1, sequenceIntro.progress() + mouvement / Math.max(window.innerHeight * 1.6, 1)));
+            evenement.preventDefault();
+        }, { passive: false });
         boutonPasser.addEventListener('click', () => sequenceIntro.progress(1));
     } else {
         lancerAnimationAccueil();
