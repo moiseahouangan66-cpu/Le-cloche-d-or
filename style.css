@@ -78,6 +78,12 @@
     --scene3-photo-scale: 1.08;
     --scene3-text-max: 720px;
 
+    /* Scène 4 - L'expérience */
+    --scene4-service-gap: var(--space-5);
+    --scene4-service-active: rgba(197, 138, 42, 0.07);
+    --scene4-review-size: clamp(1.8rem, 3.3vw, 2.8rem);
+    --scene4-review-line-height: 1.32;
+
     /* Formes, typographie et mouvement */
     --radius-small: 8px;
     --radius-medium: 12px;
@@ -565,6 +571,61 @@ body.intro-open {
     text-align: left;
 }
 
+.avis-client.avis-editorial {
+    margin-top: 0;
+    padding-block: var(--section-space);
+}
+
+.les-avis.avis-editorial {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+}
+
+.avis-editorial > div {
+    display: grid;
+    min-height: min(58svh, 720px);
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+        'stars stars'
+        'quote quote'
+        'author author';
+    align-content: center;
+    gap: var(--space-6);
+    padding: clamp(var(--space-10), 8vw, var(--space-16)) 0;
+    border: 0;
+    border-bottom: var(--border-width) solid var(--border-subtle);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    text-align: left;
+}
+
+.avis-editorial .avis-icone {
+    grid-area: stars;
+}
+
+.avis-editorial > div > p {
+    grid-area: quote;
+    max-width: 27em;
+    color: var(--cream);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: var(--scene4-review-size);
+    line-height: var(--scene4-review-line-height);
+}
+
+.avis-editorial .img-nom {
+    grid-area: author;
+    justify-self: end;
+    margin-top: 0;
+    padding-top: 0;
+}
+
+.avis-editorial .img-nom > span:first-child,
+.avis-editorial .nom-ps-avis span:first-child {
+    color: var(--text-primary);
+}
+
 .avis1,
 .avis2,
 .avis3 {
@@ -668,6 +729,59 @@ body.intro-open {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-6);
+}
+
+.conte-des-services.services-editorial {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+}
+
+.services-editorial > div {
+    display: grid;
+    min-height: 152px;
+    grid-template-columns: 72px minmax(220px, 0.85fr) minmax(0, 1.15fr);
+    align-items: center;
+    column-gap: var(--scene4-service-gap);
+    padding: var(--space-8) var(--space-4);
+    border: 0;
+    border-bottom: var(--border-width) solid var(--border-subtle);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    text-align: left;
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.services-editorial > div.service-focus {
+    border-bottom-color: var(--border-strong);
+    background: var(--scene4-service-active);
+}
+
+.services-editorial > div i {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    justify-self: start;
+    font-size: clamp(28px, 3vw, 40px);
+}
+
+.services-editorial > div h4 {
+    grid-column: 2;
+    margin: 0;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(26px, 3vw, 38px);
+    font-weight: 400;
+    transition: color 0.3s ease;
+}
+
+.services-editorial > div.service-focus h4 {
+    color: var(--gold-hover);
+}
+
+.services-editorial > div span {
+    grid-column: 3;
+    color: var(--text-secondary);
+    line-height: var(--line-copy);
 }
 
 .cuisine,
@@ -1268,6 +1382,16 @@ footer .container {
         gap: var(--scene2-gap-mobile);
     }
 
+    .services-editorial > div {
+        min-height: 140px;
+        grid-template-columns: 56px minmax(0, 1fr);
+        column-gap: var(--space-4);
+    }
+
+    .services-editorial > div span {
+        grid-column: 2;
+    }
+
     .menu-scene {
         display: grid;
         height: auto;
@@ -1367,6 +1491,29 @@ footer .container {
 
     .carte-menu img {
         height: 280px;
+    }
+
+    .services-editorial > div {
+        min-height: 0;
+        grid-template-columns: 40px minmax(0, 1fr);
+        padding: var(--space-6) var(--space-2);
+    }
+
+    .services-editorial > div h4 {
+        font-size: clamp(23px, 7vw, 30px);
+    }
+
+    .services-editorial > div span {
+        font-size: 15px;
+    }
+
+    .avis-editorial > div {
+        min-height: 44svh;
+        gap: var(--space-4);
+    }
+
+    .avis-editorial .img-nom {
+        justify-self: start;
     }
 
     .menu-scene-slide {

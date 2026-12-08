@@ -287,6 +287,83 @@ if (!mouvementReduit && gsapDisponible) {
         window.addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
     };
 
+    // Scène 4 - L'expérience : une liste éditoriale, puis les avis un par un.
+    const preparerSceneExperience = () => {
+        const listeServices = document.querySelector('.conte-des-services');
+        const services = listeServices ? Array.from(listeServices.children) : [];
+        const listeAvis = document.querySelector('.les-avis');
+        const avis = listeAvis ? Array.from(listeAvis.children) : [];
+
+        if (listeServices && services.length) {
+            listeServices.classList.add('services-editorial');
+            const animerListe = (distance, inertie) => {
+                services.forEach((service) => {
+                    gsap.fromTo(service, {
+                        autoAlpha: 0.48,
+                        y: distance
+                    }, {
+                        autoAlpha: 1,
+                        y: 0,
+                        ease: 'none',
+                        scrollTrigger: {
+                            trigger: service,
+                            start: 'top 78%',
+                            end: 'center 52%',
+                            scrub: inertie
+                        }
+                    });
+                    gsap.to(service, {
+                        autoAlpha: 0.48,
+                        y: -distance * 0.8,
+                        ease: 'none',
+                        scrollTrigger: {
+                            trigger: service,
+                            start: 'center 48%',
+                            end: 'bottom 24%',
+                            scrub: inertie
+                        }
+                    });
+
+                    ScrollTrigger.create({
+                        trigger: service,
+                        start: 'center 55%',
+                        end: 'center 45%',
+                        onEnter: () => service.classList.add('service-focus'),
+                        onEnterBack: () => service.classList.add('service-focus'),
+                        onLeave: () => service.classList.remove('service-focus'),
+                        onLeaveBack: () => service.classList.remove('service-focus')
+                    });
+                });
+            };
+
+            const mediaServices = gsap.matchMedia();
+            mediaServices.add('(min-width: 992px)', () => animerListe(20, 0.45));
+            mediaServices.add('(max-width: 991px)', () => animerListe(12, 0.6));
+        }
+
+        if (listeAvis && avis.length) {
+            listeAvis.classList.add('avis-editorial');
+            avis.forEach((avisElement) => {
+                gsap.fromTo(avisElement, {
+                    autoAlpha: 0,
+                    y: 32
+                }, {
+                    autoAlpha: 1,
+                    y: 0,
+                    duration: 0.9,
+                    ease: 'power3.out',
+                    scrollTrigger: {
+                        trigger: avisElement,
+                        start: 'top 82%',
+                        once: true
+                    }
+                });
+            });
+        }
+
+        ScrollTrigger.refresh();
+    };
+
     // Scène 1 - Accueil : quatre photos se relaient avant l'entrée dans la salle.
     const preparerSceneAccueil = () => {
         const accueil = document.querySelector('#accueil');
@@ -360,6 +437,7 @@ if (!mouvementReduit && gsapDisponible) {
     };
 
     preparerSceneMenu();
+    preparerSceneExperience();
 
     const intro = document.querySelector('#intro-cloche');
     const boutonPasser = document.querySelector('#intro-passer');
