@@ -235,7 +235,7 @@ body.menu-open {
     transform: translate(-50%, -50%);
 }
 
-.intro-cloche {
+.intro-cloche-fallback {
     z-index: 1;
     width: clamp(0px, 45vw, 460px);
     height: auto;

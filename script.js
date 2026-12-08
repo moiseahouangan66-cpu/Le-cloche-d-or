@@ -108,26 +108,35 @@ if (!mouvementReduit && gsapDisponible) {
 
         // Cette valeur règle la durée totale de l'introduction, en secondes.
         const dureeIntro = 2.5;
+        const etatCloche = { montee: 0, opaciteDome: 1, opacitePlateau: 1 };
+        const synchroniserCloche = () => {
+            window.cloche3D?.reglerDome(etatCloche.montee, etatCloche.opaciteDome);
+            window.cloche3D?.reglerPlateau(etatCloche.opacitePlateau);
+            gsap.set('.intro-cloche-fallback', {
+                y: -etatCloche.montee,
+                autoAlpha: Math.min(etatCloche.opaciteDome, etatCloche.opacitePlateau)
+            });
+        };
         const sequenceIntro = gsap.timeline({ paused: true, onComplete: terminerIntro });
         sequenceIntro.to({}, { duration: 0.6 });
-        sequenceIntro.to('#cloche-dome', {
-            y: -8,
+        sequenceIntro.to(etatCloche, {
+            montee: 8,
             duration: 0.2,
             ease: 'power1.out',
-            onUpdate: () => window.cloche3D?.lever(sequenceIntro.progress())
+            onUpdate: synchroniserCloche
         });
-        sequenceIntro.to('#cloche-dome', {
-            y: -120,
-            autoAlpha: 0,
+        sequenceIntro.to(etatCloche, {
+            montee: 120,
+            opaciteDome: 0,
             duration: 0.5,
             ease: 'power2.in',
-            onUpdate: () => window.cloche3D?.ouvrir(sequenceIntro.progress())
+            onUpdate: synchroniserCloche
         });
-        sequenceIntro.to('#cloche-plateau', {
-            autoAlpha: 0,
+        sequenceIntro.to(etatCloche, {
+            opacitePlateau: 0,
             duration: 0.35,
             ease: 'power1.out',
-            onUpdate: () => window.cloche3D?.effacerPlateau()
+            onUpdate: synchroniserCloche
         });
         sequenceIntro.to(intro, {
             autoAlpha: 0,

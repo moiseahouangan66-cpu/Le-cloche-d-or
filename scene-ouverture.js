@@ -1,9 +1,9 @@
 // Scène d'ouverture 3D : cloche construite en géométrie, sans modèle externe.
 const canvas = document.querySelector('#cloche-3d');
-const svg = document.querySelector('.intro-cloche');
+const fallbackLogo = document.querySelector('.intro-cloche-fallback');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-if (canvas && svg && !reducedMotion) {
+if (canvas && fallbackLogo && !reducedMotion) {
     try {
         const [THREE, { SVGLoader }] = await Promise.all([
             import('https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js'),
@@ -29,13 +29,15 @@ if (canvas && svg && !reducedMotion) {
         const bell = new THREE.Group();
         const dome = new THREE.Group();
         const tray = new THREE.Group();
-        const parsedSvg = new SVGLoader().parse(new XMLSerializer().serializeToString(svg));
+        const sourceResponse = await fetch('image/cloche-source.svg');
+        if (!sourceResponse.ok) throw new Error('La source SVG de la cloche est indisponible.');
+        const parsedSvg = new SVGLoader().parse(await sourceResponse.text());
         const scale = 0.008;
         const svgGroups = { 'cloche-dome': dome, 'cloche-plateau': tray };
         parsedSvg.paths.forEach(path => {
             let node = path.userData.node;
             let layer = null;
-            while (node && node !== svg) {
+            while (node) {
                 if (svgGroups[node.id]) {
                     layer = svgGroups[node.id];
                     break;
@@ -45,7 +47,7 @@ if (canvas && svg && !reducedMotion) {
             if (!layer) return;
             SVGLoader.createShapes(path).forEach(shape => {
                 const geometry = new THREE.ExtrudeGeometry(shape, { depth: 5, bevelEnabled: true, bevelThickness: 1.2, bevelSize: 1.2, bevelSegments: 2 });
-                layer.add(new THREE.Mesh(geometry, gold));
+                layer.add(new THREE.Mesh(geometry, gold.clone()));
             });
             const stroke = path.userData.style?.stroke;
             if (stroke && stroke !== 'none') {
@@ -90,10 +92,20 @@ if (canvas && svg && !reducedMotion) {
         });
         canvas.addEventListener('pointerup', () => { dragging = false; });
 
+        const materialiserOpacite = (groupe, opacite) => {
+            groupe.traverse(objet => {
+                if (!objet.material) return;
+                objet.material.transparent = true;
+                objet.material.opacity = opacite;
+            });
+        };
         window.cloche3D = {
-            lever: progression => { dome.position.y = Math.max(0, (progression - 0.25) * 2.2); },
-            ouvrir: progression => { dome.position.y = Math.max(0, progression * 1.7); dome.rotation.x = -Math.max(0, progression) * 0.12; },
-            effacerPlateau: () => { tray.visible = false; }
+            reglerDome: (montee, opacite) => {
+                dome.position.y = montee * scale;
+                dome.rotation.x = -Math.min(montee / 120, 1) * 0.12;
+                materialiserOpacite(dome, opacite);
+            },
+            reglerPlateau: opacite => materialiserOpacite(tray, opacite)
         };
         let frameId = 0;
         const draw = () => {
@@ -108,9 +120,9 @@ if (canvas && svg && !reducedMotion) {
             }
         });
         visibility.observe(document.querySelector('#intro-cloche'));
-        svg.hidden = true;
+        fallbackLogo.hidden = true;
     } catch (error) {
-        // Le SVG de secours reste visible si WebGL n'est pas disponible.
+        // Le logo de secours reste visible si WebGL ou la source SVG ne charge pas.
         canvas.hidden = true;
     }
 }
