@@ -75,6 +75,218 @@ if (!mouvementReduit && gsapDisponible) {
         });
     };
 
+    // Scène 3 - Les plats : les plats existants deviennent une séquence plein écran.
+    const preparerSceneMenu = () => {
+        const grille = document.querySelector('.carte-menu');
+        if (!grille) return;
+
+        const selecteurPlats = '.hamnuger, .atièké, .télibor, .spagetti, .garba, .dessert';
+        const cartesPlats = Array.from(grille.querySelectorAll(selecteurPlats));
+        if (!cartesPlats.length) return;
+
+        const scene = document.createElement('div');
+        scene.className = 'menu-scene';
+        scene.hidden = true;
+        scene.setAttribute('role', 'region');
+        scene.setAttribute('aria-label', 'Parcours des plats du menu');
+
+        const commandesScene = document.createElement('div');
+        commandesScene.className = 'menu-scene-ui';
+        const compteur = document.createElement('span');
+        compteur.className = 'menu-scene-counter';
+        compteur.textContent = `01 / ${String(cartesPlats.length).padStart(2, '0')}`;
+        compteur.setAttribute('aria-live', 'polite');
+        const progression = document.createElement('div');
+        progression.className = 'menu-scene-progress';
+        progression.setAttribute('role', 'progressbar');
+        progression.setAttribute('aria-label', 'Progression dans les plats');
+        progression.setAttribute('aria-valuemin', '0');
+        progression.setAttribute('aria-valuemax', '100');
+        progression.setAttribute('aria-valuenow', '0');
+        const progressionRemplie = document.createElement('div');
+        progressionRemplie.className = 'menu-scene-progress-fill';
+        progressionRemplie.setAttribute('aria-hidden', 'true');
+        progression.append(progressionRemplie);
+        commandesScene.append(compteur, progression);
+        scene.append(commandesScene);
+
+        const diapositives = cartesPlats.map((carte, index) => {
+            const imageSource = carte.querySelector('img');
+            const titreSource = carte.querySelector('h5');
+            if (!imageSource || !titreSource) return null;
+
+            const diapositive = document.createElement('article');
+            diapositive.className = 'menu-scene-slide';
+            diapositive.setAttribute('aria-label', `${index + 1} sur ${cartesPlats.length}`);
+            diapositive.setAttribute('aria-hidden', 'true');
+
+            const image = imageSource.cloneNode(false);
+            image.loading = 'lazy';
+            image.decoding = 'async';
+            image.alt = '';
+
+            const copie = document.createElement('div');
+            copie.className = 'menu-scene-copy';
+            const numero = document.createElement('span');
+            numero.className = 'menu-scene-count';
+            numero.textContent = `${String(index + 1).padStart(2, '0')} / ${String(cartesPlats.length).padStart(2, '0')}`;
+            const titre = document.createElement('h3');
+            titre.textContent = titreSource.textContent.trim();
+            const prixExistant = carte.querySelector('.prix')?.textContent.trim();
+            const prixPseudo = getComputedStyle(carte, '::after').content.replace(/^['"]|['"]$/g, '').trim();
+            const prix = document.createElement('p');
+            prix.className = 'menu-scene-price';
+            prix.textContent = prixExistant || prixPseudo;
+
+            copie.append(numero, titre);
+            if (prix.textContent) copie.append(prix);
+            diapositive.append(image, copie);
+            scene.append(diapositive);
+            return { diapositive, image, copie };
+        }).filter(Boolean);
+
+        if (!diapositives.length) return;
+        grille.insertAdjacentElement('beforebegin', scene);
+
+        const actualiserIndicateurs = (progressionTotale) => {
+            const progressionBornee = gsap.utils.clamp(0, 1, progressionTotale);
+            const indexActif = Math.min(diapositives.length - 1, Math.floor(progressionBornee * diapositives.length));
+            compteur.textContent = `${String(indexActif + 1).padStart(2, '0')} / ${String(diapositives.length).padStart(2, '0')}`;
+            progressionRemplie.style.transform = `scaleX(${progressionBornee})`;
+            progression.setAttribute('aria-valuenow', String(Math.round(progressionBornee * 100)));
+        };
+
+        const actualiserDiapositiveAccessible = (progressionTotale) => {
+            const indexActif = Math.min(
+                diapositives.length - 1,
+                Math.floor(gsap.utils.clamp(0, 1, progressionTotale) * diapositives.length)
+            );
+            diapositives.forEach((element, index) => {
+                element.diapositive.setAttribute('aria-hidden', index === indexActif ? 'false' : 'true');
+            });
+        };
+
+        const zoomInitial = Number.parseFloat(
+            getComputedStyle(document.documentElement).getPropertyValue('--scene3-photo-scale')
+        ) || 1.08;
+        const mediaSceneMenu = gsap.matchMedia();
+        mediaSceneMenu.add('(min-width: 992px)', () => {
+            gsap.set(diapositives.map((element) => element.diapositive), {
+                autoAlpha: 0,
+                scale: zoomInitial
+            });
+            gsap.set(diapositives[0].diapositive, { autoAlpha: 1 });
+            gsap.set(diapositives[0].copie, { autoAlpha: 1, y: 0 });
+
+            const sequence = gsap.timeline({
+                scrollTrigger: {
+                    trigger: scene,
+                    start: 'top top',
+                    end: `+=${diapositives.length * 100}%`,
+                    pin: true,
+                    scrub: 0.6,
+                    anticipatePin: 1,
+                    invalidateOnRefresh: true,
+                    onUpdate: (declencheur) => {
+                        actualiserIndicateurs(declencheur.progress);
+                        actualiserDiapositiveAccessible(declencheur.progress);
+                    }
+                }
+            });
+
+            diapositives.forEach(({ diapositive, copie }, index) => {
+                if (index > 0) {
+                    sequence.fromTo(diapositive, {
+                        autoAlpha: 0,
+                        scale: zoomInitial
+                    }, {
+                        autoAlpha: 1,
+                        scale: 1,
+                        duration: 0.3,
+                        ease: 'none'
+                    }, index);
+                    sequence.fromTo(copie, { autoAlpha: 0, y: 24 }, {
+                        autoAlpha: 1,
+                        y: 0,
+                        duration: 0.25,
+                        ease: 'none'
+                    }, index + 0.12);
+                    sequence.to(diapositives[index - 1].diapositive, {
+                        autoAlpha: 0,
+                        scale: 0.98,
+                        duration: 0.2,
+                        ease: 'none'
+                    }, index + 0.8);
+                } else {
+                    sequence.to(diapositive, { scale: 1, duration: 0.8, ease: 'none' }, 0);
+                    sequence.fromTo(copie, { autoAlpha: 0, y: 24 }, {
+                        autoAlpha: 1,
+                        y: 0,
+                        duration: 0.25,
+                        ease: 'none'
+                    }, 0.12);
+                }
+            });
+
+            sequence.to(progressionRemplie, {
+                scaleX: 1,
+                duration: diapositives.length,
+                ease: 'none'
+            }, 0);
+            sequence.to({}, { duration: diapositives.length }, 0);
+
+            diapositives[0].diapositive.setAttribute('aria-hidden', 'false');
+            actualiserIndicateurs(0);
+            actualiserDiapositiveAccessible(0);
+            return () => sequence.kill();
+        });
+
+        mediaSceneMenu.add('(max-width: 991px)', () => {
+            diapositives.forEach(({ diapositive, image, copie }, index) => {
+                diapositive.setAttribute('aria-hidden', 'false');
+                gsap.fromTo(image, { scale: zoomInitial }, {
+                    scale: 1,
+                    ease: 'none',
+                    scrollTrigger: {
+                        trigger: diapositive,
+                        start: 'top 85%',
+                        end: 'center 45%',
+                        scrub: 0.5
+                    }
+                });
+                gsap.from(copie, {
+                    autoAlpha: 0,
+                    y: 24,
+                    duration: 0.8,
+                    ease: 'power3.out',
+                    scrollTrigger: {
+                        trigger: diapositive,
+                        start: 'top 75%',
+                        once: true
+                    }
+                });
+                ScrollTrigger.create({
+                    trigger: diapositive,
+                    start: 'top center',
+                    end: 'bottom center',
+                    onEnter: () => actualiserIndicateurs((index + 0.5) / diapositives.length),
+                    onEnterBack: () => actualiserIndicateurs((index + 0.5) / diapositives.length),
+                    onLeave: () => actualiserIndicateurs((index + 1) / diapositives.length),
+                    onLeaveBack: () => actualiserIndicateurs(index / diapositives.length)
+                });
+            });
+            actualiserIndicateurs(0);
+        });
+
+        // La version enrichie n'est montrée qu'une fois ses animations initialisées.
+        cartesPlats.forEach((carte) => { carte.hidden = true; });
+        scene.hidden = false;
+        scene.querySelectorAll('img').forEach((image) => {
+            image.addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
+        });
+        window.addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
+    };
+
     // Scène 1 - Accueil : quatre photos se relaient avant l'entrée dans la salle.
     const preparerSceneAccueil = () => {
         const accueil = document.querySelector('#accueil');
@@ -146,6 +358,8 @@ if (!mouvementReduit && gsapDisponible) {
         scenesAccueil.add('(min-width: 992px)', () => creerEntree(true));
         scenesAccueil.add('(max-width: 991px)', () => creerEntree(false));
     };
+
+    preparerSceneMenu();
 
     const intro = document.querySelector('#intro-cloche');
     const boutonPasser = document.querySelector('#intro-passer');

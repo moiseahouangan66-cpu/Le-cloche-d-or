@@ -69,6 +69,15 @@
     --scene2-vignette: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
     --scene2-grain-opacity: 0.06;
 
+    /* Scène 3 - Les plats */
+    --scene3-background: #121212;
+    --scene3-overlay: linear-gradient(90deg, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.28) 68%, rgba(0, 0, 0, 0.08)), linear-gradient(0deg, rgba(0, 0, 0, 0.56), transparent 48%);
+    --scene3-title-size: clamp(2.8rem, 7vw, 6.5rem);
+    --scene3-price-size: clamp(1rem, 1.8vw, 1.35rem);
+    --scene3-slide-radius: 20px;
+    --scene3-photo-scale: 1.08;
+    --scene3-text-max: 720px;
+
     /* Formes, typographie et mouvement */
     --radius-small: 8px;
     --radius-medium: 12px;
@@ -711,6 +720,125 @@ body.intro-open {
     font-size: clamp(16px, 1.7vw, 19px);
 }
 
+.menu-scene[hidden] {
+    display: none;
+}
+
+.menu-scene {
+    position: relative;
+    width: 100%;
+    height: 100svh;
+    min-height: 640px;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--scene3-background);
+    text-align: left;
+}
+
+.menu-scene::after {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 48%, rgba(0, 0, 0, 0.5) 100%);
+    content: '';
+    pointer-events: none;
+}
+
+.menu-scene-slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    padding: clamp(var(--space-8), 9vw, var(--space-24));
+    overflow: hidden;
+    background: var(--scene3-background);
+}
+
+.menu-scene-slide img {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+.menu-scene-slide::after {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background: var(--scene3-overlay);
+    content: '';
+    pointer-events: none;
+}
+
+.menu-scene-copy {
+    position: relative;
+    z-index: 3;
+    width: min(100%, var(--scene3-text-max));
+    padding-top: calc(var(--header-height) + var(--space-12));
+}
+
+.menu-scene-count {
+    display: block;
+    margin-bottom: var(--space-4);
+    color: var(--gold-hover);
+    font-size: 14px;
+    letter-spacing: var(--tracking-label);
+}
+
+.menu-scene-copy h3 {
+    margin: 0 0 var(--space-4);
+    color: var(--cream);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: var(--scene3-title-size);
+    font-weight: 400;
+    line-height: 0.98;
+    text-wrap: balance;
+}
+
+.menu-scene-price {
+    margin: 0;
+    color: var(--cream);
+    font-size: var(--scene3-price-size);
+    font-weight: 400;
+    letter-spacing: var(--tracking-wide);
+}
+
+.menu-scene-ui {
+    position: absolute;
+    z-index: 4;
+    top: calc(var(--header-height) + var(--space-6));
+    right: clamp(var(--space-5), 5vw, var(--space-12));
+    display: grid;
+    width: clamp(104px, 14vw, 180px);
+    gap: var(--space-2);
+    color: var(--cream);
+    text-align: right;
+}
+
+.menu-scene-counter {
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: var(--tracking-label);
+}
+
+.menu-scene-progress {
+    width: 100%;
+    height: 2px;
+    overflow: hidden;
+    background: rgba(248, 245, 240, 0.35);
+}
+
+.menu-scene-progress-fill {
+    width: 100%;
+    height: 100%;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left center;
+}
+
 .carte-menu {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1140,6 +1268,50 @@ footer .container {
         gap: var(--scene2-gap-mobile);
     }
 
+    .menu-scene {
+        display: grid;
+        height: auto;
+        min-height: 0;
+        gap: var(--space-8);
+        overflow: visible;
+        background: transparent;
+    }
+
+    .menu-scene::after {
+        content: none;
+    }
+
+    .menu-scene-slide {
+        position: relative;
+        inset: auto;
+        min-height: min(78svh, 760px);
+        align-items: flex-end;
+        padding: clamp(var(--space-6), 8vw, var(--space-12));
+        border-radius: var(--scene3-slide-radius);
+    }
+
+    .menu-scene-slide img {
+        border-radius: inherit;
+    }
+
+    .menu-scene-copy {
+        padding-top: calc(var(--header-height-mobile) + var(--space-12));
+    }
+
+    .menu-scene-copy h3 {
+        font-size: clamp(2.6rem, 9vw, 5rem);
+    }
+
+    .menu-scene-ui {
+        position: sticky;
+        top: calc(var(--header-height-mobile) + var(--space-2));
+        right: auto;
+        width: min(32vw, 180px);
+        margin-bottom: calc(-1 * var(--space-16));
+        margin-left: auto;
+        text-shadow: 0 1px 12px rgba(0, 0, 0, 0.9);
+    }
+
     .imagee-apropos {
         width: min(100%, var(--scene2-photo-width));
     }
@@ -1195,6 +1367,14 @@ footer .container {
 
     .carte-menu img {
         height: 280px;
+    }
+
+    .menu-scene-slide {
+        min-height: 72svh;
+    }
+
+    .menu-scene-copy h3 {
+        font-size: clamp(2.5rem, 12vw, 4rem);
     }
 
     .contat-formul {
