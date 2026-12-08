@@ -5,7 +5,10 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matc
 
 if (canvas && svg && !reducedMotion) {
     try {
-        const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js');
+        const [THREE, { SVGLoader }] = await Promise.all([
+            import('https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js'),
+            import('https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/loaders/SVGLoader.js')
+        ]);
         const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
         renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
@@ -14,8 +17,7 @@ if (canvas && svg && !reducedMotion) {
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(34, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
         camera.position.set(0, 0.25, 7.4);
-        const gold = new THREE.MeshStandardMaterial({ color: 0xc58a2a, metalness: 0.78, roughness: 0.24 });
-        const lightGold = new THREE.MeshStandardMaterial({ color: 0xe6c27a, metalness: 0.7, roughness: 0.2 });
+        const gold = new THREE.MeshStandardMaterial({ color: 0xc58a2a, metalness: 0.72, roughness: 0.28, side: THREE.DoubleSide });
         scene.add(new THREE.HemisphereLight(0xf8f5f0, 0x251707, 2.1));
         const keyLight = new THREE.PointLight(0xffd68a, 34, 20);
         keyLight.position.set(-3, 4, 5);
@@ -26,30 +28,41 @@ if (canvas && svg && !reducedMotion) {
 
         const bell = new THREE.Group();
         const dome = new THREE.Group();
-        const profile = [new THREE.Vector2(0, 0), new THREE.Vector2(0.12, 0.05), new THREE.Vector2(0.25, 0.22), new THREE.Vector2(0.42, 0.55), new THREE.Vector2(0.52, 0.95), new THREE.Vector2(0.52, 1.02), new THREE.Vector2(0, 1.02)];
-        const shell = new THREE.Mesh(new THREE.LatheGeometry(profile, 64), gold);
-        dome.add(shell);
-        const lip = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.035, 12, 64), lightGold);
-        lip.rotation.x = Math.PI / 2;
-        lip.position.y = 1.0;
-        dome.add(lip);
-        const handleRing = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.025, 10, 32), lightGold);
-        handleRing.position.y = 1.18;
-        dome.add(handleRing);
-        const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 0.18, 20), gold);
-        handle.position.y = 1.08;
-        dome.add(handle);
-        bell.add(dome);
-
         const tray = new THREE.Group();
-        const trayTop = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 0.72, 0.12, 64), lightGold);
-        trayTop.position.y = -0.12;
-        tray.add(trayTop);
-        const trayRim = new THREE.Mesh(new THREE.TorusGeometry(0.84, 0.045, 12, 64), gold);
-        trayRim.rotation.x = Math.PI / 2;
-        trayRim.position.y = -0.055;
-        tray.add(trayRim);
-        bell.add(tray);
+        const parsedSvg = new SVGLoader().parse(new XMLSerializer().serializeToString(svg));
+        const scale = 0.008;
+        const svgGroups = { 'cloche-dome': dome, 'cloche-plateau': tray };
+        parsedSvg.paths.forEach(path => {
+            let node = path.userData.node;
+            let layer = null;
+            while (node && node !== svg) {
+                if (svgGroups[node.id]) {
+                    layer = svgGroups[node.id];
+                    break;
+                }
+                node = node.parentNode;
+            }
+            if (!layer) return;
+            SVGLoader.createShapes(path).forEach(shape => {
+                const geometry = new THREE.ExtrudeGeometry(shape, { depth: 5, bevelEnabled: true, bevelThickness: 1.2, bevelSize: 1.2, bevelSegments: 2 });
+                layer.add(new THREE.Mesh(geometry, gold));
+            });
+            const stroke = path.userData.style?.stroke;
+            if (stroke && stroke !== 'none') {
+                path.subPaths.forEach(subPath => {
+                    // Le groupe inverse déjà l'axe Y pour retrouver les coordonnées du SVG.
+                    const points = subPath.getPoints(32).map(point => new THREE.Vector3(point.x, point.y, 7));
+                    if (points.length < 2) return;
+                    const color = stroke.includes('E6C27A') ? 0xe6c27a : (stroke.includes('8A5E1C') ? 0x8a5e1c : 0xc58a2a);
+                    layer.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.95 })));
+                });
+            }
+        });
+        [dome, tray].forEach(layer => {
+            layer.scale.set(scale, -scale, scale);
+            layer.position.set(-2, 1.6, 0);
+            bell.add(layer);
+        });
         bell.position.y = -0.25;
         scene.add(bell);
 
