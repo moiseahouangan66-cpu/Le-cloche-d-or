@@ -85,7 +85,12 @@ if (!mouvementReduit && gsapDisponible) {
         etapePhotos.className = 'accueil-photo-stage';
         etapePhotos.setAttribute('aria-hidden', 'true');
 
-        const photos = ['image/web/1.webp', 'image/web/2.webp', 'image/web/3.webp', 'image/web/4.webp']
+        const photos = [
+            'image/web/scene-accueil-01.webp',
+            'image/web/scene-accueil-02.webp',
+            'image/web/scene-accueil-03.webp',
+            'image/web/scene-accueil-04.webp'
+        ]
             .map((source, index) => {
                 const photo = document.createElement('img');
                 photo.className = 'accueil-photo';

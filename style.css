@@ -289,7 +289,7 @@ body.intro-open {
     background-repeat: no-repeat;
     background-size: cover;
     text-align: center;
-    background-image: linear-gradient(var(--hero-overlay), var(--hero-overlay)), url("image/web/ouverture-restaurant.webp");
+    background-image: linear-gradient(var(--hero-overlay), var(--hero-overlay)), url("image/web/scene-accueil-01.webp");
 }
 
 .accueil-photo-stage,
@@ -1221,6 +1221,6 @@ footer .container {
     }
 
     #accueil {
-        background-image: linear-gradient(var(--hero-overlay), var(--hero-overlay)), url("image/web/ouverture-restaurant.webp");
+        background-image: linear-gradient(var(--hero-overlay), var(--hero-overlay)), url("image/web/scene-accueil-01.webp");
     }
 }
