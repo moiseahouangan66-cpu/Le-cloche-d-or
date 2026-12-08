@@ -75,6 +75,73 @@ if (!mouvementReduit && gsapDisponible) {
         });
     };
 
+    // Scène 1 - Accueil : quatre photos se relaient avant l'entrée dans la salle.
+    const preparerSceneAccueil = () => {
+        const accueil = document.querySelector('#accueil');
+        const contenuAccueil = accueil?.querySelector('.content');
+        if (!accueil || !contenuAccueil) return;
+
+        const etapePhotos = document.createElement('div');
+        etapePhotos.className = 'accueil-photo-stage';
+        etapePhotos.setAttribute('aria-hidden', 'true');
+
+        const photos = ['image/web/1.webp', 'image/web/2.webp', 'image/web/3.webp', 'image/web/4.webp']
+            .map((source, index) => {
+                const photo = document.createElement('img');
+                photo.className = 'accueil-photo';
+                photo.src = source;
+                photo.alt = '';
+                photo.decoding = 'async';
+                if (index === 0) photo.fetchPriority = 'high';
+                etapePhotos.append(photo);
+                return photo;
+            });
+
+        accueil.insertBefore(etapePhotos, contenuAccueil);
+        const fonduNoir = document.createElement('div');
+        fonduNoir.className = 'accueil-fondu-noir';
+        fonduNoir.setAttribute('aria-hidden', 'true');
+        accueil.append(fonduNoir);
+
+        // Chaque photo avance lentement, puis se fond dans la suivante.
+        gsap.set(etapePhotos, { scale: 1 });
+        gsap.set(contenuAccueil, { autoAlpha: 1 });
+        gsap.set(fonduNoir, { autoAlpha: 0 });
+        gsap.set(photos, { autoAlpha: 0, scale: 1 });
+        gsap.set(photos[0], { autoAlpha: 1 });
+        const diaporama = gsap.timeline({ repeat: -1 });
+        photos.forEach((photo, index) => {
+            const suivante = photos[(index + 1) % photos.length];
+            const debut = index * 12;
+            diaporama.to(photo, { scale: 1.12, duration: 12, ease: 'none' }, debut);
+            diaporama.set(suivante, { scale: 1 }, debut + 11);
+            diaporama.to(photo, { autoAlpha: 0, duration: 1, ease: 'none' }, debut + 11);
+            diaporama.to(suivante, { autoAlpha: 1, duration: 1, ease: 'none' }, debut + 11);
+        });
+
+        const scenesAccueil = gsap.matchMedia();
+        const creerEntree = (epingler) => {
+            const entree = gsap.timeline({
+                scrollTrigger: {
+                    trigger: accueil,
+                    start: 'top top',
+                    end: epingler ? '+=100%' : 'bottom top',
+                    pin: epingler,
+                    scrub: 0.6,
+                    anticipatePin: 1,
+                    invalidateOnRefresh: true
+                }
+            });
+            entree.to(etapePhotos, { scale: 1.34, transformOrigin: '50% 55%', duration: 1, ease: 'none' }, 0);
+            entree.to(contenuAccueil, { autoAlpha: 0, duration: 0.2, ease: 'none' }, 0.68);
+            entree.to(fonduNoir, { autoAlpha: 1, duration: 0.28, ease: 'none' }, 0.72);
+            return () => entree.kill();
+        };
+
+        scenesAccueil.add('(min-width: 992px)', () => creerEntree(true));
+        scenesAccueil.add('(max-width: 991px)', () => creerEntree(false));
+    };
+
     const intro = document.querySelector('#intro-cloche');
     const boutonPasser = document.querySelector('#intro-passer');
     let introDejaVue = false;
@@ -103,6 +170,7 @@ if (!mouvementReduit && gsapDisponible) {
             intro.hidden = true;
             document.documentElement.classList.remove('intro-open');
             document.body.classList.remove('intro-open');
+            preparerSceneAccueil();
             lancerAnimationAccueil();
         };
 
@@ -164,6 +232,7 @@ if (!mouvementReduit && gsapDisponible) {
         }, { passive: false });
         boutonPasser.addEventListener('click', () => sequenceIntro.progress(1));
     } else {
+        preparerSceneAccueil();
         lancerAnimationAccueil();
     }
 

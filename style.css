@@ -292,7 +292,34 @@ body.intro-open {
     background-image: linear-gradient(var(--hero-overlay), var(--hero-overlay)), url("image/web/ouverture-restaurant.webp");
 }
 
+.accueil-photo-stage,
+.accueil-fondu-noir {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.accueil-photo-stage {
+    z-index: 0;
+    overflow: hidden;
+}
+
+.accueil-photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.accueil-fondu-noir {
+    z-index: 2;
+    background: var(--background);
+}
+
 .content {
+    position: relative;
+    z-index: 1;
     display: flex;
     width: min(calc(100% - 2 * var(--page-gutter)), 1000px);
     flex-direction: column;
