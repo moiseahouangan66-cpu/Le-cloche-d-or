@@ -882,20 +882,36 @@ if (!mouvementReduit && gsapDisponible) {
         gsap.set(motsCitation, { opacity: 0.25 });
 
         const mediaSceneCheffe = gsap.matchMedia();
-        gsap.fromTo(photoCheffe, {
-            clipPath: 'inset(100% 0 0 0 round 20px)',
-            scale: 1.08
-        }, {
-            clipPath: 'inset(0 0 0 0 round 20px)',
-            scale: 1,
-            duration: 1.2,
-            ease: 'power3.out',
+        const elementsHistoire = [
+            sceneCheffe.querySelector('.devise > span'),
+            sceneCheffe.querySelector('.devise h2'),
+            ...sceneCheffe.querySelectorAll('.text-apropo > p'),
+            ...sceneCheffe.querySelectorAll('.contenance-ess > div'),
+            sceneCheffe.querySelector('.Reserve')
+        ].filter(Boolean);
+        const entreeCheffe = gsap.timeline({
             scrollTrigger: {
                 trigger: sceneCheffe,
                 start: 'top 75%',
                 once: true
             }
         });
+        entreeCheffe.fromTo(photoCheffe, {
+            clipPath: 'inset(100% 0 0 0 round 20px)',
+            scale: 1.08
+        }, {
+            clipPath: 'inset(0 0 0 0 round 20px)',
+            scale: 1,
+            duration: 1.2,
+            ease: 'power3.out'
+        }, 0);
+        entreeCheffe.from(elementsHistoire, {
+            autoAlpha: 0,
+            y: 24,
+            duration: 0.7,
+            stagger: 0.08,
+            ease: 'power3.out'
+        }, 0.2);
 
         mediaSceneCheffe.add('(min-width: 992px)', () => {
             const sceneEpinglee = gsap.timeline({
