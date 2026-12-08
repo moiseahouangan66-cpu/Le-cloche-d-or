@@ -1,6 +1,8 @@
 // Scène d'ouverture : volume 3D construit à partir des proportions du logo.
 const canvas = document.querySelector('#cloche-3d');
 const fallbackLogo = document.querySelector('.intro-cloche-fallback');
+const sceneContact = document.querySelector('.contact-cloche-scene');
+const fallbackContact = document.querySelector('.contact-cloche-fallback');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 if (canvas && fallbackLogo && !reducedMotion) {
@@ -41,6 +43,12 @@ if (canvas && fallbackLogo && !reducedMotion) {
         const plateau = new THREE.Group();
         const hauteurDome = 2.05;
         const rayonDome = 1.6;
+        let echelleBase = 1;
+        let echelleContact = 1;
+        let progressionContact = 0;
+        let rotationManuelle = 0;
+        let rotationCibleY = 0;
+        let rotationCibleX = 0;
 
         // La courbe suit le dôme du logo : M90 315, sommet à (250,108), base à (410,315).
         const profilExterieur = [];
@@ -142,7 +150,8 @@ if (canvas && fallbackLogo && !reducedMotion) {
             const distanceCamera = camera.position.distanceTo(new THREE.Vector3(0, 1.15, 0));
             const largeurChamp = 2 * distanceCamera * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
             const largeurMonde = (largeurVoulue / largeur) * largeurChamp;
-            cloche.scale.setScalar(largeurMonde / 3.88);
+            echelleBase = largeurMonde / 3.88;
+            cloche.scale.setScalar(echelleBase * echelleContact);
         };
         const observateurTaille = new ResizeObserver(redimensionner);
         observateurTaille.observe(canvas);
@@ -156,13 +165,30 @@ if (canvas && fallbackLogo && !reducedMotion) {
             canvas.setPointerCapture(evenement.pointerId);
         });
         canvas.addEventListener('pointermove', evenement => {
-            if (!glissementActif) return;
-            cloche.rotation.y += (evenement.clientX - dernierX) * 0.012;
-            dernierX = evenement.clientX;
+            if (glissementActif) {
+                rotationManuelle += (evenement.clientX - dernierX) * 0.012;
+                dernierX = evenement.clientX;
+                rotationCibleY = rotationManuelle + progressionContact * 0.1;
+                return;
+            }
+
+            const limites = canvas.getBoundingClientRect();
+            const positionX = ((evenement.clientX - limites.left) / limites.width) * 2 - 1;
+            const positionY = ((evenement.clientY - limites.top) / limites.height) * 2 - 1;
+            rotationCibleY = rotationManuelle + positionX * 0.16 + progressionContact * 0.1;
+            rotationCibleX = -positionY * 0.08;
         });
-        const terminerGlissement = () => { glissementActif = false; };
+        const terminerGlissement = () => {
+            glissementActif = false;
+            rotationCibleY = rotationManuelle + progressionContact * 0.1;
+        };
         canvas.addEventListener('pointerup', terminerGlissement);
         canvas.addEventListener('pointercancel', terminerGlissement);
+        canvas.addEventListener('pointerleave', () => {
+            if (glissementActif) return;
+            rotationCibleY = rotationManuelle + progressionContact * 0.1;
+            rotationCibleX = 0;
+        });
 
         const reglerOpacite = (groupe, opacite) => {
             groupe.traverse(objet => {
@@ -177,22 +203,53 @@ if (canvas && fallbackLogo && !reducedMotion) {
                 dome.rotation.x = -Math.min(montee / 120, 1) * 0.08;
                 reglerOpacite(dome, opacite);
             },
-            reglerPlateau: opacite => reglerOpacite(plateau, opacite)
+            reglerPlateau: opacite => reglerOpacite(plateau, opacite),
+            activerContact: () => {
+                if (!sceneContact) return;
+                sceneContact.append(canvas);
+                canvas.hidden = false;
+                if (fallbackContact) fallbackContact.hidden = true;
+                dome.position.y = 0;
+                dome.rotation.x = 0;
+                reglerOpacite(dome, 1);
+                reglerOpacite(plateau, 1);
+                cloche.position.y = 1.15;
+                progressionContact = 0;
+                echelleContact = 1.06;
+                cloche.scale.setScalar(echelleBase * echelleContact);
+            },
+            reglerContact: progression => {
+                progressionContact = THREE.MathUtils.clamp(progression, 0, 1);
+                cloche.position.y = THREE.MathUtils.lerp(1.15, 0.05, progressionContact);
+                echelleContact = THREE.MathUtils.lerp(1.06, 0.9, progressionContact);
+                cloche.scale.setScalar(echelleBase * echelleContact);
+                rotationCibleY = rotationManuelle + progressionContact * 0.1;
+            }
         };
+        window.dispatchEvent(new Event('cloche3dready'));
 
         let animationId = 0;
         const dessiner = () => {
+            cloche.rotation.y += (rotationCibleY - cloche.rotation.y) * 0.08;
+            cloche.rotation.x += (rotationCibleX - cloche.rotation.x) * 0.08;
             renderer.render(scene, camera);
             animationId = requestAnimationFrame(dessiner);
         };
-        const visibilite = new IntersectionObserver(([entree]) => {
-            if (entree.isIntersecting && !animationId) dessiner();
-            if (!entree.isIntersecting && animationId) {
+        const ciblesVisibles = new Set();
+        const visibilite = new IntersectionObserver((entrees) => {
+            entrees.forEach(entree => {
+                if (entree.isIntersecting) ciblesVisibles.add(entree.target);
+                else ciblesVisibles.delete(entree.target);
+            });
+            const visible = ciblesVisibles.size > 0;
+            if (visible && !animationId) dessiner();
+            if (!visible && animationId) {
                 cancelAnimationFrame(animationId);
                 animationId = 0;
             }
         });
         visibilite.observe(document.querySelector('#intro-cloche'));
+        if (sceneContact) visibilite.observe(sceneContact);
         fallbackLogo.hidden = true;
     } catch (error) {
         // Le logo de secours reste visible si WebGL ne fonctionne pas.

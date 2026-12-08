@@ -439,6 +439,78 @@ if (!mouvementReduit && gsapDisponible) {
     preparerSceneMenu();
     preparerSceneExperience();
 
+    // Scène 5 - La table vous attend : la même cloche 3D revient et se pose.
+    const preparerSceneContact = () => {
+        const zoneCloche = document.querySelector('.contact-cloche-scene');
+        const formulaireContact = document.querySelector('.contat-formul');
+        const canvasCloche = document.querySelector('#cloche-3d');
+        const logoSecours = zoneCloche?.querySelector('.contact-cloche-fallback');
+        if (!zoneCloche) return;
+
+        let clocheActive = false;
+        const activerClocheContact = () => {
+            if (!canvasCloche || !window.cloche3D?.activerContact || clocheActive) return;
+            const limites = zoneCloche.getBoundingClientRect();
+            if (limites.top > window.innerHeight || limites.bottom < 0) return;
+            zoneCloche.append(canvasCloche);
+            canvasCloche.hidden = false;
+            if (logoSecours) logoSecours.hidden = true;
+            window.cloche3D.activerContact();
+            clocheActive = true;
+        };
+
+        // Le module 3D peut finir de charger après le premier affichage de la page.
+        window.addEventListener('cloche3dready', activerClocheContact);
+
+        const progresPose = { valeur: 0 };
+        const mediaSceneContact = gsap.matchMedia();
+        const creerArrivee = (inertie) => {
+            ScrollTrigger.create({
+                trigger: zoneCloche,
+                start: 'top 78%',
+                onEnter: activerClocheContact,
+                onEnterBack: activerClocheContact
+            });
+
+            const arrivee = gsap.timeline({
+                scrollTrigger: {
+                    trigger: zoneCloche,
+                    start: 'top 82%',
+                    end: 'bottom 42%',
+                    scrub: inertie,
+                    invalidateOnRefresh: true
+                }
+            });
+            arrivee.fromTo(progresPose, { valeur: 0 }, {
+                valeur: 1,
+                duration: 1,
+                ease: 'none',
+                onUpdate: () => {
+                    if (clocheActive) window.cloche3D?.reglerContact(progresPose.valeur);
+                }
+            }, 0);
+
+            if (formulaireContact) {
+                gsap.from(formulaireContact, {
+                    autoAlpha: 0,
+                    y: 28,
+                    duration: 0.9,
+                    ease: 'power3.out',
+                    scrollTrigger: {
+                        trigger: formulaireContact,
+                        start: 'top 82%',
+                        once: true
+                    }
+                });
+            }
+            return () => arrivee.kill();
+        };
+
+        mediaSceneContact.add('(min-width: 992px)', () => creerArrivee(0.65));
+        mediaSceneContact.add('(max-width: 991px)', () => creerArrivee(0.8));
+    };
+    preparerSceneContact();
+
     const intro = document.querySelector('#intro-cloche');
     const boutonPasser = document.querySelector('#intro-passer');
     let introDejaVue = false;
@@ -515,18 +587,25 @@ if (!mouvementReduit && gsapDisponible) {
             evenement.preventDefault();
             sequenceIntro.progress(gsap.utils.clamp(0, 1, sequenceIntro.progress() + evenement.deltaY / Math.max(window.innerHeight * 1.6, 1)));
         }, { passive: false });
-        let toucherY = null;
+        let toucher = null;
         intro.addEventListener('touchstart', (evenement) => {
-            toucherY = evenement.touches[0].clientY;
+            toucher = {
+                x: evenement.touches[0].clientX,
+                y: evenement.touches[0].clientY
+            };
         }, { passive: true });
         intro.addEventListener('touchmove', (evenement) => {
-            if (toucherY === null) return;
-            const prochainY = evenement.touches[0].clientY;
-            const mouvement = toucherY - prochainY;
-            toucherY = prochainY;
-            sequenceIntro.progress(gsap.utils.clamp(0, 1, sequenceIntro.progress() + mouvement / Math.max(window.innerHeight * 1.6, 1)));
+            if (toucher === null) return;
+            const toucherActuel = evenement.touches[0];
+            const mouvementX = toucherActuel.clientX - toucher.x;
+            const mouvementY = toucher.y - toucherActuel.clientY;
+            toucher = { x: toucherActuel.clientX, y: toucherActuel.clientY };
+            // Un geste horizontal tourne la cloche; le geste vertical ouvre l'intro.
+            if (Math.abs(mouvementX) > Math.abs(mouvementY)) return;
+            sequenceIntro.progress(gsap.utils.clamp(0, 1, sequenceIntro.progress() + mouvementY / Math.max(window.innerHeight * 1.6, 1)));
             evenement.preventDefault();
         }, { passive: false });
+        intro.addEventListener('touchend', () => { toucher = null; }, { passive: true });
         boutonPasser.addEventListener('click', () => sequenceIntro.progress(1));
     } else {
         preparerSceneAccueil();
