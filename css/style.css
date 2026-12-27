@@ -12,7 +12,8 @@ button{font:500 .85rem var(--corps);cursor:pointer;color:var(--texte)}
 .plats{position:absolute;inset:0}
 .vue{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.14);transition:opacity 1.4s,transform 7s ease-out} /* 1.4s : fondu ; 7s : zoom */
 .vue.on{opacity:1;transform:scale(1)}
-.voile{position:absolute;inset:0;background:linear-gradient(#14100Ccc,#14100C33 20%,#14100C99 40%,#14100Ce6 62%,#14100C)} /* assombrit la photo derrière le texte */
+.voile{position:absolute;inset:0;background:linear-gradient(#14100Cb3,#14100C14 20%,#14100C52 42%,#14100C99 62%,#14100Cd9 86%,#14100C)} /* assombrit la photo derrière le texte : les deux derniers chiffres de chaque couleur règlent la force */
+.accueil>main{text-shadow:0 1px 12px #000c,0 0 3px #0009} /* garde le texte lisible sur la photo claire */
 .accueil>header,.accueil>main{position:relative;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 
 /* ========== EN-TÊTE ========== */
